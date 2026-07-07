@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  graphite:
+    image: graphiteapp/graphite-statsd
+    container_name: graphite
+    restart: unless-stopped
+    ports:
+      - "8080:80"     # Graphite web UI -> http://localhost:8080
+      - "2003:2003"   # Carbon plaintext metrics receiver
+      - "2004:2004"   # Carbon pickle receiver
+      - "8125:8125/udp"  # StatsD
+
+  grafana:
+    image: grafana/grafana-oss
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"   # Grafana UI -> http://localhost:3000 (admin/admin)
+    depends_on:
+      - graphite
+
+  nagios:
+    image: jasonrivers/nagios:latest
+    container_name: nagios
+    restart: unless-stopped
+    ports:
+      - "8081:80"     # Nagios UI -> http://localhost:8081 (nagiosadmin/nagios)
+    volumes:
+      - ./nagios/objects:/opt/nagios/etc/objects/custom
